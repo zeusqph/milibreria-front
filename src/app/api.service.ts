@@ -23,6 +23,6 @@ export class Api {
     const c = this.cart(); const i = c.find(x => x.book.id === book.id);
     if (i) { if (i.qty < book.stock) i.qty++; } else if (book.stock > 0) c.push({ book, qty: 1 });
     this.cart.set([...c]);
-  }
+  } 
   dec(book: any) { this.cart.set(this.cart().map(i => i.book.id === book.id ? { ...i, qty: i.qty - 1 } : i).filter(i => i.qty > 0)); }
 }
