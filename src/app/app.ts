@@ -15,6 +15,9 @@ import { Api } from './api.service';
         <a routerLink="/tienda">Catálogo</a>
         <a routerLink="/nosotros">Nosotros</a>
         <a routerLink="/carrito">Carrito ({{ api.cart().length }})</a>
+        
+        <a routerLink="/buscar">Buscar</a>
+        
       }
       <span style="margin-left:auto">{{ u.name }} ({{ u.role }}) <button (click)="out()">Salir</button></span>
     }

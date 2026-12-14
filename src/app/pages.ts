@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Api } from './api.service';
@@ -39,6 +39,51 @@ export class LoginPage {
 </div>` })
 export class ShopPage implements OnInit {
   api = inject(Api); books = signal<any[]>([]);
+  ngOnInit() { this.api.books().subscribe(b => this.books.set(b)); }
+}
+@Component({ standalone: true, template: `
+<h2>Buscar libros y autores</h2>
+<div class="card">
+  <input type="search" placeholder="Escribe un título o un autor..."
+         [value]="q()" (input)="q.set($any($event.target).value)" />
+  <select (change)="mode.set($any($event.target).value)">
+    <option value="all">Libros y autores</option>
+    <option value="title">Solo libros</option>
+    <option value="author">Solo autores</option>
+  </select>
+  <p>{{ results().length }} resultado(s)</p>
+</div>
+<div class="grid">
+@for (b of results(); track b.id) {
+  <div class="card">
+    @if (b.imageUrl) { <img [src]="api.img(b.imageUrl)" /> }
+    <h3>{{ b.title }}</h3><em>{{ b.author }}</em>
+    <p>{{ b.description }}</p>
+    <b>S/ {{ b.price.toFixed(2) }}</b> · Stock: {{ b.stock }}
+    <button [disabled]="b.stock < 1" (click)="api.add(b)">{{ b.stock < 1 ? 'Agotado' : 'Agregar al carrito' }}</button>
+  </div>
+} @empty { <p>No se encontraron resultados.</p> }
+</div>` })
+export class SearchPage implements OnInit {
+  api = inject(Api);
+  books = signal<any[]>([]);
+  q = signal('');
+  mode = signal<'all' | 'title' | 'author'>('all');
+
+  // "García" y "garcia" cuentan como lo mismo
+  private norm = (s: string) =>
+    (s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+  results = computed(() => {
+    const q = this.norm(this.q());
+    if (!q) return this.books();
+    return this.books().filter(b => {
+      const t = this.norm(b.title).includes(q);
+      const a = this.norm(b.author).includes(q);
+      return this.mode() === 'title' ? t : this.mode() === 'author' ? a : t || a;
+    });
+  });
+
   ngOnInit() { this.api.books().subscribe(b => this.books.set(b)); }
 }
 
